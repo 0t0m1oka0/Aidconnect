@@ -2,7 +2,7 @@
 <?php
 $uid=(int)$_SESSION['user_id'];
 $categories=get_categories($pdo);
-$organizations=$pdo->query('SELECT * FROM organizations ORDER BY name')->fetchAll(PDO::FETCH_ASSOC);
+$organizations=$pdo->query("SELECT * FROM organizations WHERE status='approved' ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
 
 if(isset($_GET['delete'])){
     $id=(int)$_GET['delete'];
@@ -43,10 +43,12 @@ $stmt = $pdo->prepare("
     SELECT 
         o.*, 
         c.name AS category,
+        org.name AS organization,
         (SELECT COUNT(*) FROM applications a WHERE a.opportunity_id = o.id) AS applications_count,
         (SELECT COUNT(*) FROM applications a WHERE a.opportunity_id = o.id AND a.status = 'sent') AS new_applications_count
     FROM opportunities o
     JOIN categories c ON o.category_id = c.id
+    LEFT JOIN organizations org ON o.organization_id = org.id
     WHERE o.user_id = ?
     ORDER BY o.created_at DESC
 ");
@@ -56,82 +58,68 @@ $items=$stmt->fetchAll(PDO::FETCH_ASSOC);
 <?php include 'includes/header.php'; ?>
 <div class="section-head">
     <div>
-        <h1 class="page-title">Producția mea</h1>
-        <p>Adaugă oportunități și gestionează aplicările primite la ele.</p>
+        <h1 class="page-title">Oportunitățile mele</h1>
+        <p>Pagina este împărțită clar în zona de creare și zona de gestionare a oportunităților IT.</p>
     </div>
-    <a class="btn btn-light" href="received_applications.php">Aplicări primite</a>
+    <a class="btn btn-light" href="dashboard.php">Înapoi la contul meu</a>
 </div>
-<form method="POST" class="form-box">
-    <h3><?= $edit ? 'Editează oportunitatea' : 'Adaugă oportunitate nouă' ?></h3><br>
-    <input type="hidden" name="id" value="<?= h($edit['id'] ?? '') ?>">
-    <div class="form-grid">
-        <div><label>Titlu*</label><input type="text" name="title" value="<?= h($edit['title'] ?? '') ?>" required></div>
-        <div><label>Categorie*</label><select name="category_id" required><option value="">Alege</option><?php foreach($categories as $c): ?><option value="<?= $c['id'] ?>" <?= (($edit['category_id'] ?? '')==$c['id'])?'selected':'' ?>><?= h($c['name']) ?></option><?php endforeach; ?></select></div>
-        <div><label>Organizație</label><select name="organization_id"><option value="">Fără organizație</option><?php foreach($organizations as $org): ?><option value="<?= $org['id'] ?>" <?= (($edit['organization_id'] ?? '')==$org['id'])?'selected':'' ?>><?= h($org['name']) ?></option><?php endforeach; ?></select></div>
-        <div><label>Tip*</label><select name="type" required><?php foreach(['Grant','Voluntariat','Internship','Proiect','Training'] as $type): ?><option <?= (($edit['type'] ?? '')==$type)?'selected':'' ?>><?= $type ?></option><?php endforeach; ?></select></div>
-        <div><label>Regiune*</label><input type="text" name="region" value="<?= h($edit['region'] ?? '') ?>" required></div>
-        <div><label>Țară*</label><input type="text" name="country" value="<?= h($edit['country'] ?? '') ?>" required></div>
-        <div><label>Deadline</label><input type="date" name="deadline" value="<?= h($edit['deadline'] ?? '') ?>"></div>
-        <div><label>Buget</label><input type="text" name="budget" value="<?= h($edit['budget'] ?? '') ?>"></div>
-        <div class="full"><label>Descriere*</label><textarea name="description" required><?= h($edit['description'] ?? '') ?></textarea></div>
-        <div class="full"><label>Cerințe</label><textarea name="requirements"><?= h($edit['requirements'] ?? '') ?></textarea></div>
-    </div><br>
-    <button class="btn" type="submit"><?= $edit ? 'Salvează modificările' : 'Încarcă oportunitatea' ?></button>
-    <?php if($edit): ?><a class="btn btn-light" href="my_opportunities.php">Anulează</a><?php endif; ?>
-</form>
-<div class="table-wrap">
-    <table>
-        <tr>
-            <th>Titlu</th>
-            <th>Categorie</th>
-            <th>Status</th>
-            <th>Deadline</th>
-            <th>Aplicări</th>
-            <th>Acțiuni</th>
-        </tr>
 
-        <?php foreach($items as $it): ?>
+<div class="management-block">
+    <div class="section-head inner-head">
+        <div><h2><?= $edit ? 'Editare oportunitate' : 'Creare oportunitate' ?></h2><p>Completează formularul pentru un grant tehnologic, internship, proiect software, training sau voluntariat digital.</p></div>
+        <a class="btn btn-light" href="my_organizations.php">Adaugă organizație</a>
+    </div>
+    <form method="POST" class="form-box">
+        <input type="hidden" name="id" value="<?= h($edit['id'] ?? '') ?>">
+        <div class="form-grid">
+            <div><label>Titlu oportunitate IT*</label><input type="text" name="title" value="<?= h($edit['title'] ?? '') ?>" required></div>
+            <div><label>Categorie*</label><select name="category_id" required><option value="">Alege</option><?php foreach($categories as $c): ?><option value="<?= $c['id'] ?>" <?= (($edit['category_id'] ?? '')==$c['id'])?'selected':'' ?>><?= h($c['name']) ?></option><?php endforeach; ?></select></div>
+            <div><label>Organizație aprobată</label><select name="organization_id"><option value="">Personal / fără organizație</option><?php foreach($organizations as $org): ?><option value="<?= $org['id'] ?>" <?= (($edit['organization_id'] ?? '')==$org['id'])?'selected':'' ?>><?= h($org['name']) ?></option><?php endforeach; ?></select><p class="small">Dacă organizația nu există, adaug-o mai întâi și așteaptă aprobarea adminului.</p></div>
+            <div><label>Tip*</label><select name="type" required><?php foreach(['Grant','Voluntariat','Internship','Proiect','Training'] as $type): ?><option <?= (($edit['type'] ?? '')==$type)?'selected':'' ?>><?= $type ?></option><?php endforeach; ?></select></div>
+            <div><label>Regiune*</label><input type="text" name="region" value="<?= h($edit['region'] ?? '') ?>" required></div>
+            <div><label>Țară*</label><input type="text" name="country" value="<?= h($edit['country'] ?? '') ?>" required></div>
+            <div><label>Deadline</label><input type="date" name="deadline" value="<?= h($edit['deadline'] ?? '') ?>"></div>
+            <div><label>Buget</label><input type="text" name="budget" value="<?= h($edit['budget'] ?? '') ?>"></div>
+            <div class="full"><label>Descriere*</label><textarea name="description" required><?= h($edit['description'] ?? '') ?></textarea></div>
+            <div class="full"><label>Cerințe</label><textarea name="requirements"><?= h($edit['requirements'] ?? '') ?></textarea></div>
+        </div><br>
+        <button class="btn" type="submit"><?= $edit ? 'Salvează modificările' : 'Trimite oportunitatea IT' ?></button>
+        <?php if($edit): ?><a class="btn btn-light" href="my_opportunities.php">Anulează</a><?php endif; ?>
+    </form>
+</div>
+
+<div class="management-block">
+    <div class="section-head inner-head">
+        <div><h2>Gestionare oportunități</h2><p>Aici vezi oportunitățile tale, statusul lor și aplicările primite.</p></div>
+    </div>
+    <div class="table-wrap">
+        <table>
             <tr>
-                <td><?= h($it['title']) ?></td>
-
-                <td><?= h($it['category']) ?></td>
-
-                <td>
-                    <span class="badge <?= h($it['status']) ?>">
-                        <?= h($it['status']) ?>
-                    </span>
-                </td>
-
-                <td><?= h($it['deadline']) ?></td>
-
-                <td>
-                    <b><?= (int)$it['applications_count'] ?></b>
-
-                    <?php if((int)$it['new_applications_count'] > 0): ?>
-                        <span class="badge sent">
-                            <?= (int)$it['new_applications_count'] ?> noi
-                        </span>
-                    <?php endif; ?>
-
-                    <br>
-                    <a class="small" href="received_applications.php?opportunity_id=<?= $it['id'] ?>">
-                        vezi aplicările
-                    </a>
-                </td>
-
-                <td>
-                    <a class="btn btn-light" href="?edit=<?= $it['id'] ?>">Editează</a>
-                    <a class="btn btn-light" href="received_applications.php?opportunity_id=<?= $it['id'] ?>">Aplicări</a>
-                    <a class="btn btn-danger" onclick="return confirmDelete()" href="?delete=<?= $it['id'] ?>">Șterge</a>
-                </td>
+                <th>Titlu</th><th>Categorie</th><th>Organizație</th><th>Status</th><th>Deadline</th><th>Aplicări</th><th>Acțiuni</th>
             </tr>
-        <?php endforeach; ?>
-
-        <?php if(!count($items)): ?>
-            <tr>
-                <td colspan="6">Nu ai încă oportunități încărcate.</td>
-            </tr>
-        <?php endif; ?>
-    </table>
+            <?php foreach($items as $it): ?>
+                <tr>
+                    <td><?= h($it['title']) ?></td>
+                    <td><?= h($it['category']) ?></td>
+                    <td><?= h($it['organization'] ?: 'Fără') ?></td>
+                    <td><span class="badge <?= h($it['status']) ?>"><?= h($it['status']) ?></span></td>
+                    <td><?= h($it['deadline']) ?></td>
+                    <td>
+                        <b><?= (int)$it['applications_count'] ?></b>
+                        <?php if((int)$it['new_applications_count'] > 0): ?>
+                            <span class="badge sent"><?= (int)$it['new_applications_count'] ?> noi</span>
+                        <?php endif; ?>
+                        <br><a class="small" href="received_applications.php?opportunity_id=<?= $it['id'] ?>">vezi aplicările</a>
+                    </td>
+                    <td>
+                        <a class="btn btn-light" href="?edit=<?= $it['id'] ?>">Editează</a>
+                        <a class="btn btn-light" href="received_applications.php?opportunity_id=<?= $it['id'] ?>">Aplicări</a>
+                        <a class="btn btn-danger" onclick="return confirmDelete()" href="?delete=<?= $it['id'] ?>">Șterge</a>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            <?php if(!count($items)): ?><tr><td colspan="7">Nu ai încă oportunități încărcate.</td></tr><?php endif; ?>
+        </table>
+    </div>
 </div>
 <?php include 'includes/footer.php'; ?>

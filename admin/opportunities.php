@@ -22,7 +22,7 @@ $st=$pdo->prepare("SELECT o.*, c.name AS category, u.name AS owner FROM opportun
 $st->execute($filter?[$filter]:[]); $items=$st->fetchAll(PDO::FETCH_ASSOC);
 ?>
 <?php include '../includes/admin_header.php'; ?>
-<div class="section-head"><div><h1 class="page-title">Gestionare oportunități</h1><p>Administrează producția oficială și producția încărcată de utilizatori.</p></div></div>
+<div class="section-head"><div><h1 class="page-title">Gestionare oportunități</h1><p>Administrează oportunitățile IT publicate de administrator și de utilizatori.</p></div></div>
 <form method="POST" class="form-box"><h3><?= $edit?'Editează':'Adaugă' ?> oportunitate</h3><br><input type="hidden" name="id" value="<?= h($edit['id'] ?? '') ?>"><div class="form-grid">
 <div><label>Titlu*</label><input name="title" value="<?= h($edit['title'] ?? '') ?>" required></div><div><label>Categorie*</label><select name="category_id" required><option value="">Alege</option><?php foreach($categories as $c): ?><option value="<?= $c['id'] ?>" <?= (($edit['category_id'] ?? '')==$c['id'])?'selected':'' ?>><?= h($c['name']) ?></option><?php endforeach; ?></select></div>
 <div><label>Organizație</label><select name="organization_id"><option value="">Fără</option><?php foreach($organizations as $org): ?><option value="<?= $org['id'] ?>" <?= (($edit['organization_id'] ?? '')==$org['id'])?'selected':'' ?>><?= h($org['name']) ?></option><?php endforeach; ?></select></div><div><label>Tip*</label><select name="type" required><?php foreach(['Grant','Voluntariat','Internship','Proiect','Training'] as $type): ?><option <?= (($edit['type'] ?? '')==$type)?'selected':'' ?>><?= $type ?></option><?php endforeach; ?></select></div>

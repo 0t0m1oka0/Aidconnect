@@ -1,0 +1,7 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Blocheaza accesul web la fisiere ascunse, SQL si configurari private.
+<FilesMatch "(^\.|\.sql$|config\.production(\.example)?\.php$|DEPLOY_.*\.(txt|md)$|INSTRUCTIUNI_.*\.(txt|md)$)">
+    Require all denied
+</FilesMatch>

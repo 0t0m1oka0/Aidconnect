@@ -16,12 +16,22 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 }
 ?>
 <?php include 'includes/header.php'; ?>
+<section class="page-hero">
+    <div class="page-hero-inner">
+        <div>
+            <span class="page-kicker">ai o întrebare?</span>
+            <h1>Contact</h1>
+            <p>Scrie-ne dacă ai întrebări despre oportunități IT, cont, colaborări tehnice sau publicarea unui program.</p>
+        </div>
+        <div class="page-hero-media"><img src="assets/img/contact.png" alt="Mascota AidConnect contact"></div>
+    </div>
+</section>
 <div class="grid-2">
     <div class="card">
-        <h1>Contact</h1>
-        <p>Trimite un mesaj pentru întrebări despre oportunități, cont sau colaborare.</p><br>
-        <p><b>Email:</b> contact@aidconnect.local</p>
-        <p><b>Program:</b> Luni - Vineri, 09:00 - 18:00</p>
+        <span class="badge">support</span>
+        <h1>Suntem aici să te ajutăm</h1>
+        <p>Trimite un mesaj pentru întrebări despre internshipuri, proiecte software, granturi IT, cont sau colaborare.</p><br>
+        <div class="meta"><span><b>Email:</b> contact@aidconnect.local</span><span><b>Program:</b> Luni - Vineri, 09:00 - 18:00</span></div>
     </div>
     <form method="POST" class="form-box" onsubmit="return validateContact()">
         <label>Nume</label><input id="contact_name" type="text" name="name" required>

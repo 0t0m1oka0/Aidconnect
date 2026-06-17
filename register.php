@@ -25,7 +25,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 ?>
 <?php include 'includes/header.php'; ?>
 <div class="auth-wrap">
-    <div class="auth-info"><h1>Înregistrare utilizator</h1><p>Contul permite salvarea oportunităților, aplicarea la programe și încărcarea propriei producții.</p></div>
+    <div class="auth-info">
+        <span class="page-kicker">start here</span>
+        <h1>Creează cont</h1>
+        <p>Contul permite salvarea oportunităților IT, aplicarea la programe și publicarea propriilor proiecte, internshipuri, traininguri sau profiluri Personal.</p>
+    </div>
     <form method="POST" class="form-box" onsubmit="return validateRegister()">
         <label>Nume complet</label><input type="text" name="name" required>
         <label>Email</label><input type="email" name="email" required>

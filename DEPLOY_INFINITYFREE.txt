@@ -1,0 +1,269 @@
+AIDCONNECT — INSTRUCTIUNE FINALA DE PUBLICARE PE INFINITYFREE
+Versiune verificata: 17.06.2026
+
+============================================================
+1. CE CONTINE ACEASTA VERSIUNE
+============================================================
+
+Aplicatia este PHP + MySQL si include:
+- autentificare si inregistrare;
+- roluri user/admin;
+- 16 organizatii initiale;
+- 16 oportunitati initiale;
+- 5 categorii si 4 ghiduri;
+- filtre si paginare: maximum 6 oportunitati pe pagina;
+- favorite si aplicari;
+- acceptarea/respingerea aplicarilor de catre proprietarul oportunitatii;
+- panou administrator;
+- mesaje de contact salvate in baza de date;
+- upload optional de PDF-uri din panoul admin.
+
+Sintaxa tuturor fisierelor PHP a fost verificata si nu contine erori.
+
+IMPORTANT:
+- pentru hosting importa NUMAI database_hosting.sql;
+- database_hosting.sql a fost sincronizat cu baza finala si contine toate
+  cele 16 organizatii si 16 oportunitati;
+- nu folosi vechiul script de hosting dintr-o versiune anterioara.
+
+============================================================
+2. CREEAZA CONTUL SI DOMENIUL
+============================================================
+
+1. Creeaza un cont pe InfinityFree.
+2. Creeaza un Hosting Account.
+3. Alege un subdomeniu gratuit, de exemplu:
+   aidconnect.free.nf
+4. Asteapta activarea contului si deschide Control Panel.
+
+============================================================
+3. CREEAZA BAZA DE DATE
+============================================================
+
+1. In Control Panel deschide MySQL Databases.
+2. Creeaza o baza de date.
+3. Salveaza exact aceste patru valori afisate de hosting:
+   - MySQL Host Name
+   - MySQL Database Name
+   - MySQL Username
+   - MySQL Password
+
+ATENTIE:
+Hostul bazei de date de pe InfinityFree nu trebuie presupus ca fiind
+"localhost". Copiaza exact hostul afisat in panou.
+
+============================================================
+4. IMPORTA BAZA FINALA
+============================================================
+
+1. Din MySQL Databases deschide phpMyAdmin pentru baza creata.
+2. Selecteaza baza de date din meniul din stanga.
+3. Alege Import.
+4. Selecteaza fisierul:
+
+   database_hosting.sql
+
+5. Porneste importul.
+6. Dupa import verifica tabelele:
+   users, categories, organizations, guides, opportunities,
+   contact_messages, applications, favorites.
+
+Rezultatul initial corect:
+- organizations: 16 randuri;
+- opportunities: 16 randuri;
+- categories: 5 randuri;
+- guides: 4 randuri;
+- users: 2 randuri.
+
+ATENTIE:
+Scriptul sterge si recreeaza tabelele. Foloseste-l pentru instalare curata.
+Daca baza online contine deja date importante, fa export/backup inainte.
+
+============================================================
+5. CONFIGUREAZA CONEXIUNEA PHP
+============================================================
+
+In folderul includes:
+
+1. Copiaza:
+   config.production.example.php
+
+2. Redenumeste copia in:
+   config.production.php
+
+3. Completeaza datele reale:
+
+<?php
+$host = 'HOSTUL_MYSQL_DIN_INFINITYFREE';
+$dbname = 'NUMELE_COMPLET_AL_BAZEI';
+$db_user = 'USERNAMEUL_MYSQL';
+$db_pass = 'PAROLA_MYSQL';
+
+Numele bazei si utilizatorul pot avea un prefix, de exemplu if0_12345678.
+Pastreaza prefixul si copiaza valorile exact.
+
+config.production.php este deja exclus din Git prin .gitignore.
+Nu publica parola bazei de date pe GitHub si nu trimite acest fisier altora.
+
+============================================================
+6. INCARCA PROIECTUL PRIN FILEZILLA
+============================================================
+
+Arhiva intreaga are peste 10 MB, de aceea nu o incarca drept un singur ZIP.
+Extrage arhiva pe PC si incarca fisierele separat prin FTP.
+
+1. Instaleaza/deschide FileZilla.
+2. In InfinityFree copiaza:
+   - FTP Hostname
+   - FTP Username
+   - FTP Password
+   - port 21
+3. Conecteaza-te.
+4. In partea serverului deschide folderul htdocs.
+5. Incarca CONTINUTUL folderului interior Aidconnect direct in htdocs.
+
+Structura corecta:
+
+htdocs/index.php
+htdocs/login.php
+htdocs/opportunities.php
+htdocs/includes/
+htdocs/admin/
+htdocs/assets/
+htdocs/.htaccess
+
+Structura nerecomandata:
+
+htdocs/Aidconnect/index.php
+
+Aceasta din urma ar obliga accesarea site-ului prin /Aidconnect/.
+
+Nu incarca pe server daca nu este necesar:
+- aidconnect_final.sql;
+- database_hosting.sql dupa terminarea importului;
+- DEPLOY_INFINITYFREE.txt.
+
+Fisierul .htaccess blocheaza accesul public la SQL si configurari, dar este
+mai sigur sa stergi scripturile SQL din htdocs dupa import.
+
+============================================================
+7. VERIFICA UPLOADUL PDF
+============================================================
+
+Aplicatia permite administratorului sa incarce PDF-uri in:
+
+assets/pdfs/
+
+Fisierele personalizate sunt salvate ca:
+
+guide-ID.pdf
+
+Dupa uploadul FTP:
+1. verifica existenta folderului assets/pdfs;
+2. testeaza un PDF mic din Admin Panel > Ghiduri PDF;
+3. daca uploadul esueaza, verifica permisiunile folderului prin FileZilla;
+   foloseste 755, iar daca hostingul cere, 775;
+4. nu incarca PDF-uri de 10 MB exact; foloseste fisiere mai mici de 9 MB.
+
+PDF-urile incluse deja sunt foarte mici si nu depasesc limitele hostingului.
+
+============================================================
+8. PRIMA DESCHIDERE SI TESTARE
+============================================================
+
+Deschide URL-ul HTTPS al subdomeniului si testeaza in aceasta ordine:
+
+1. index.php / pagina principala;
+2. opportunities.php — trebuie sa afiseze cate 6 rezultate pe pagina;
+3. filtrarea dupa tip, tara, deadline, categorie si organizatie;
+4. register.php — creeaza un utilizator nou;
+5. login.php;
+6. salvarea unei oportunitati;
+7. aplicarea la o oportunitate;
+8. crearea unei organizatii si oportunitati de catre utilizator;
+9. aprobarea acestora din Admin Panel;
+10. aplicarea de pe alt cont;
+11. acceptarea/respingerea aplicarii de catre proprietarul oportunitatii;
+12. formularul Contact si aparitia mesajului in Admin Panel > Mesaje;
+13. uploadul si descarcarea unui PDF.
+
+Formularul Contact NU trimite email. Mesajul este salvat in baza de date si
+se citeste din panoul administratorului.
+
+============================================================
+9. CONTURI DEMO INITIALE
+============================================================
+
+Administrator:
+- login: admin
+- parola: admin123
+
+Utilizator demo:
+- email: demo@aidconnect.local
+- parola: demo123
+
+NU lasa contul admin cu parola implicita dupa publicarea URL-ului.
+
+Metoda simpla fara generarea manuala a unui hash:
+1. inregistreaza pe site un cont personal cu o parola puternica;
+2. in phpMyAdmin deschide tabela users;
+3. pentru contul personal schimba campul role din user in admin;
+4. autentifica-te cu emailul acelui cont;
+5. blocheaza vechiul admin cu interogarea:
+
+   UPDATE users SET status='blocked' WHERE username='admin';
+
+Pastreaza datele de autentificare private.
+
+============================================================
+10. ERORI FRECVENTE
+============================================================
+
+MESAJ: "Configurarea bazei de date pentru hosting lipseste."
+CAUZA: includes/config.production.php nu exista pe server.
+SOLUTIE: creeaza-l din exemplu, completeaza-l si incarca-l prin FTP.
+
+MESAJ: "Conexiunea la baza de date nu a putut fi realizata."
+CAUZA: host, baza, user sau parola MySQL sunt gresite.
+SOLUTIE: copiaza din nou valorile exacte din MySQL Databases.
+
+EROARE 404 LA PAGINA PRINCIPALA
+CAUZA: fisierele au fost incarcate intr-un subfolder gresit.
+SOLUTIE: index.php trebuie sa fie direct in htdocs.
+
+SITE FARA CSS/IMAGINI
+CAUZA: folderul assets nu a fost incarcat complet sau structura s-a schimbat.
+SOLUTIE: verifica htdocs/assets/css, htdocs/assets/img si htdocs/assets/pdfs.
+
+IMPORT SQL CU EROARE "TABLE ALREADY EXISTS"
+SOLUTIE: foloseste database_hosting.sql din acest pachet. El face instalare
+curata si sterge tabelele vechi in ordinea corecta.
+
+UPLOAD PDF ESUAT
+SOLUTIE: verifica assets/pdfs, permisiunile si dimensiunea fisierului.
+
+SITE-UL LOCAL DE PE TELEFON CERE CONFIGURARE DE HOSTING
+CAUZA: accesul prin IP local nu este tratat automat ca localhost.
+SOLUTIE: pentru testul prin reteaua locala, creeaza temporar
+includes/config.production.php cu datele bazei XAMPP sau adauga IP-ul local
+in lista $isLocal din includes/config.php. Nu urca varianta cu parola locala
+pe GitHub.
+
+============================================================
+11. OBSERVATII DE SIGURANTA
+============================================================
+
+Aceasta versiune este potrivita pentru proiect de practica si demonstratie.
+Nu folosi date personale reale sau parole reutilizate.
+
+Aplicatia nu implementeaza inca protectie CSRF pentru toate actiunile de
+administrare, iar unele actiuni admin sunt declansate prin linkuri GET.
+Pentru un produs public/comercial, acestea trebuie mutate pe POST si
+protejate cu token CSRF.
+
+Dupa publicare:
+- schimba/blocheaza adminul implicit;
+- sterge scripturile SQL din htdocs;
+- nu publica config.production.php;
+- foloseste HTTPS;
+- pastreaza un export al bazei de date inainte de schimbari majore.

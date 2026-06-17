@@ -1,0 +1,19 @@
+AIDCONNECT — VERIFICARE TEHNICA FINALA
+Data: 17.06.2026
+
+Rezultate:
+- toate fisierele PHP trec verificarea de sintaxa;
+- aplicatia foloseste PDO/MySQL si interogari pregatite in fluxurile principale;
+- configurarea locala si cea de hosting sunt separate;
+- paginarea oportunitatilor este setata la 6 rezultate pe pagina;
+- baza finala contine 16 organizatii si 16 oportunitati;
+- database_hosting.sql a fost resincronizat cu baza finala;
+- .htaccess a fost corectat pentru a bloca orice fisier .sql;
+- niciun fisier individual din proiect nu depaseste limita de 10 MB;
+- fisierele PHP, JS si CSS sunt sub 1 MB fiecare.
+
+De retinut:
+- contact.php salveaza mesajele in baza de date, nu trimite email;
+- conturile demo trebuie schimbate/blocate dupa publicare;
+- proiectul este adecvat pentru demonstratie/practica, nu pentru date reale
+  fara consolidari suplimentare de securitate (CSRF si actiuni admin POST).

@@ -97,7 +97,7 @@ $counts = $count_stmt->fetch(PDO::FETCH_ASSOC);
         <h1 class="page-title">Aplicări primite</h1>
         <p>Gestionează aplicările trimise de utilizatori la oportunitățile create de tine.</p>
     </div>
-    <a class="btn btn-light" href="my_opportunities.php">Înapoi la producția mea</a>
+    <a class="btn btn-light" href="my_opportunities.php">Înapoi la oportunitățile mele</a>
 </div>
 
 <div class="stats">

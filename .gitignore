@@ -1,0 +1,7 @@
+# Date private pentru hosting
+/includes/config.production.php
+
+# Fișiere locale/temporare
+.DS_Store
+Thumbs.db
+*.log

@@ -40,9 +40,13 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 ?>
 <?php include 'includes/header.php'; ?>
 <div class="auth-wrap">
-    <div class="auth-info"><h1>Autentificare</h1><p>Utilizatorii intră cu email și parolă. Administratorul poate intra cu loginul <b>admin</b> și parola lui.</p></div>
+    <div class="auth-info">
+        <span class="page-kicker">welcome back</span>
+        <h1>Autentificare</h1>
+        <p>Intră în cont ca să salvezi oportunități IT, să aplici și să gestionezi proiectele, companiile sau profilul tău. Administratorul intră cu loginul <b>admin</b>.</p>
+    </div>
     <form method="POST" class="form-box">
-        <label>Email utilizator</label><input type="text" name="login" placeholder="ex: demo@aidconnect.local" required>
+        <label>Email utilizator / admin</label><input type="text" name="login" placeholder="ex: demo@aidconnect.local" required>
         <label>Parolă</label><input type="password" name="password" required>
         <button class="btn" type="submit">Autentificare</button>
         <a class="btn btn-light" href="register.php">Înregistrare</a>

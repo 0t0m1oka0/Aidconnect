@@ -2,6 +2,7 @@
 <?php include '../includes/admin_header.php'; ?>
 <?php
 $pending=(int)$pdo->query("SELECT COUNT(*) FROM opportunities WHERE status='pending'")->fetchColumn();
+$pending_orgs=(int)$pdo->query("SELECT COUNT(*) FROM organizations WHERE status='pending'")->fetchColumn();
 $newmsg=(int)$pdo->query("SELECT COUNT(*) FROM contact_messages WHERE status='new'")->fetchColumn();
 $appsent=(int)$pdo->query("SELECT COUNT(*) FROM applications WHERE status='sent'")->fetchColumn();
 ?>
@@ -9,7 +10,7 @@ $appsent=(int)$pdo->query("SELECT COUNT(*) FROM applications WHERE status='sent'
 <div class="stats">
     <div class="stat"><strong><?= count_table($pdo,'opportunities') ?></strong><span>Oportunități total</span></div>
     <div class="stat"><strong><?= $pending ?></strong><span>Oportunități în așteptare</span></div>
-    <div class="stat"><strong><?= count_table($pdo,'users') ?></strong><span>Utilizatori</span></div>
+    <div class="stat"><strong><?= $pending_orgs ?></strong><span>Organizații / Personal în așteptare</span></div>
     <div class="stat"><strong><?= $newmsg ?></strong><span>Mesaje noi</span></div>
 </div>
 <div class="grid-2">
